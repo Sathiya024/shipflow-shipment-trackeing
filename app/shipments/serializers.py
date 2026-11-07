@@ -9,4 +9,10 @@ class ShipmentSerializer(serializers.ModelSerializer):
 class TrackingEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = TrackingEvent
-        fields = "__all__"
+        fields = [
+            "status",
+            "latitude",
+            "longitude",
+            "location_description",
+            "occurred_at",
+            ]

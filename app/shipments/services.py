@@ -13,7 +13,7 @@ def record_tracking_event(
     occurred_at=None,
 ):
     shipment = Shipment.objects.select_for_update().get(id=shipment.id)
-    even =TrackingEvent.objects.create(
+    event =TrackingEvent.objects.create(
         shipment=shipment,
         status=status,
         location_description=location_description,
@@ -24,4 +24,4 @@ def record_tracking_event(
 
     shipment.status = status
     shipment.save(update_fields=["status", "updated_at"])
-    return even
+    return event
