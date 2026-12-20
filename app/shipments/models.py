@@ -1,10 +1,12 @@
+
 import uuid
 
-from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class Shipment(models.Model):
+
     class Status(models.TextChoices):
         CREATED = "created", "Created"
         PICKED_UP = "picked_up", "Picked Up"
@@ -19,10 +21,20 @@ class Shipment(models.Model):
         editable=False,
     )
 
+    # Customer using the custom ShipFlow User model
     customer = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        "accounts.User",
         on_delete=models.PROTECT,
         related_name="shipments",
+    )
+
+    # Delivery staff assigned by admin
+    assigned_to = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_shipments",
     )
 
     status = models.CharField(
@@ -43,6 +55,7 @@ class Shipment(models.Model):
 
 
 class TrackingEvent(models.Model):
+
     shipment = models.ForeignKey(
         Shipment,
         on_delete=models.CASCADE,
@@ -54,6 +67,7 @@ class TrackingEvent(models.Model):
         choices=Shipment.Status.choices,
     )
 
+    # Optional GPS coordinates
     latitude = models.DecimalField(
         max_digits=9,
         decimal_places=6,
@@ -73,7 +87,20 @@ class TrackingEvent(models.Model):
         blank=True,
     )
 
-    occurred_at = models.DateTimeField(db_index=True)
+    # User who updated the shipment
+    created_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_tracking_events",
+    )
+
+    occurred_at = models.DateTimeField(
+        default=timezone.now,
+        db_index=True,
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -1,0 +1,1 @@
+export const display = { fontFamily: "'Bricolage Grotesque', 'Segoe UI', sans-serif" };
